@@ -858,6 +858,10 @@ if [[ -d "$DT_SKILL_SRC" ]]; then
   DT_SKILL_DEST="$(dirname "$CONFIG_FILE")/skills/dinotrust-security-model"
   if mkdir -p "$(dirname "$DT_SKILL_DEST")" 2>/dev/null && cp -r "$DT_SKILL_SRC" "$DT_SKILL_DEST" 2>/dev/null; then
     info "Installed skill: dinotrust-security-model -> $DT_SKILL_DEST"
+    # .managed = dinomem skill_curator exclusion marker: package-shipped skill,
+    # never propose archiving it for low read count (security reference is
+    # read rarely BY DESIGN).
+    echo dinotrust > "$DT_SKILL_DEST/.managed" 2>/dev/null || true
     # AUTO-WIRE THE SKILLS ALLOWLIST (owner 2026-11-02: "gpp buat dinotrust auto
     # nulis ... without that, user security is not as good as what described in
     # dinotrust no?").
