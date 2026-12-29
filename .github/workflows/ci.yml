@@ -38,6 +38,16 @@ jobs:
           cd observability
           bash -n install.sh
 
+      - name: Shell syntax — harness dispatch + adapters
+        run: |
+          bash -n scripts/install.sh
+          for f in adapters/muse/*.sh adapters/generic/*.sh test/*.sh; do bash -n "$f"; done
+
+      - name: Adapter tests — muse + generic (temp dirs)
+        run: |
+          bash test/muse_adapter_test.sh
+          bash test/generic_adapter_test.sh
+
       - name: Python syntax — report.py + handler.py + validate.py
         run: |
           cd observability

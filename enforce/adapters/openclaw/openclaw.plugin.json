@@ -1,7 +1,7 @@
 {
   "id": "dinotrust-enforce",
   "name": "dinotrust enforce",
-  "description": "Code-level enforcement layer for dinotrust. Hard-blocks protected-resource access (.env/secrets/keys) and non-owner write/exec at the runtime tool boundary via before_tool_call — model-independent, sits beneath the AGENTS.md instruction layer.",
+  "description": "OpenClaw adapter for harness-agnostic dinotrust — code-level enforcement layer (other harnesses: adapters/muse, adapters/generic; contract: docs/HARNESS.md). Hard-blocks protected-resource access (.env/secrets/keys) and non-owner write/exec at the runtime tool boundary via before_tool_call — model-independent, sits beneath the AGENTS.md instruction layer.",
   "configSchema": {
     "type": "object",
     "properties": {

@@ -1,9 +1,68 @@
 #!/usr/bin/env bash
-# dinotrust installer
-# Injects security rules into your AI agent's config file.
-# Usage: bash scripts/install.sh [options]
+# dinotrust installer — harness-agnostic trust for AI agents.
+# No --harness flag = core installer exactly as before (instruction +
+# enforce + observability for OpenClaw/Hermes/Claude Code/Codex CLI via
+# --platform). --harness muse|generic delegate to adapters/<harness>/;
+# --harness auto detects OpenClaw vs Muse and fails closed on ambiguity
+# (auto never selects generic). See docs/HARNESS.md, adapters/README.md.
+# Usage: bash scripts/install.sh [--harness openclaw|muse|generic|auto] [options]
 
 set -euo pipefail
+
+# --- Harness dispatch (--harness openclaw|muse|generic|auto) -----------------
+# No --harness flag = core installer, exactly as before (backward compatible).
+# openclaw = same core path explicitly. muse|generic delegate to the adapter
+# installer; flags the adapter does not understand are REJECTED, never silently
+# ignored (a security installer must not half-apply a policy). auto detects
+# OpenClaw vs Muse and fails closed when both or neither are present; auto
+# NEVER selects generic (no reliable fingerprint -- generic is explicit-only).
+_HARNESS=""; _ARGS=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --harness) _HARNESS="${2:-}"; shift 2 ;;
+    --harness=*) _HARNESS="${1#--harness=}"; shift ;;
+    *) _ARGS+=("$1"); shift ;;
+  esac
+done
+if [ -n "$_HARNESS" ]; then
+  _REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+  if [ "$_HARNESS" = auto ]; then
+    _HAS_OPENCLAW=0; _HAS_MUSE=0
+    if command -v openclaw >/dev/null 2>&1 || [ -n "${OPENCLAW_WORKSPACE:-}" ] || [ -d "$HOME/.openclaw" ]; then _HAS_OPENCLAW=1; fi
+    if [ -n "${MUSE_HOME:-}" ] || [ -d "$HOME/workspace/custom-skills" ]; then _HAS_MUSE=1; fi
+    if [ "$_HAS_OPENCLAW" = 1 ] && [ "$_HAS_MUSE" = 0 ]; then _HARNESS=openclaw
+    elif [ "$_HAS_MUSE" = 1 ] && [ "$_HAS_OPENCLAW" = 0 ]; then _HARNESS=muse
+    else
+      echo "cannot auto-detect harness (openclaw=$_HAS_OPENCLAW muse=$_HAS_MUSE); pass --harness openclaw, --harness muse, or --harness generic explicitly (auto never selects generic)" >&2
+      exit 2
+    fi
+  fi
+  case "$_HARNESS" in
+    openclaw) : ;;  # fall through to the core installer below
+    muse|generic)
+      _FWD=(); _i=0
+      while [ "$_i" -lt "${#_ARGS[@]}" ]; do
+        case "${_ARGS[$_i]}" in
+          --owner-id|--profile)
+            _FWD+=("${_ARGS[$_i]}" "${_ARGS[$((_i+1))]:-}"); _i=$((_i+2)) ;;
+          --muse-home)
+            [ "$_HARNESS" = muse ] || { echo "--muse-home is only valid with --harness muse" >&2; exit 2; }
+            _FWD+=("${_ARGS[$_i]}" "${_ARGS[$((_i+1))]:-}"); _i=$((_i+2)) ;;
+          --target|--skills-dir|--instructions|--identity-source)
+            [ "$_HARNESS" = generic ] || { echo "${_ARGS[$_i]} is only valid with --harness generic" >&2; exit 2; }
+            _FWD+=("${_ARGS[$_i]}" "${_ARGS[$((_i+1))]:-}"); _i=$((_i+2)) ;;
+          --dry-run|--force) _FWD+=("${_ARGS[$_i]}"); _i=$((_i+1)) ;;
+          --non-interactive|--yes|-y) _i=$((_i+1)) ;;  # adapters are non-interactive
+          *) echo "flag '${_ARGS[$_i]}' is not valid with --harness $_HARNESS (core-installer flags need no --harness or --harness openclaw)" >&2; exit 2 ;;
+        esac
+      done
+      exec bash "$_REPO_DIR/adapters/$_HARNESS/install.sh" "${_FWD[@]}"
+      ;;
+    *) echo "invalid --harness '$_HARNESS' (want openclaw|muse|generic|auto)" >&2; exit 2 ;;
+  esac
+fi
+set -- "${_ARGS[@]}"
+# --- end harness dispatch -----------------------------------------------------
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(dirname "$SCRIPT_DIR")"
@@ -78,7 +137,8 @@ while [[ $# -gt 0 ]]; do
     --report-thread)      OPT_REPORT_THREAD="$2"; shift 2 ;;
     --non-interactive|--yes|-y) OPT_NONINTERACTIVE=true; shift ;;
     -h|--help)
-      echo "Usage: bash scripts/install.sh [options]"
+      echo "Usage: bash scripts/install.sh [--harness openclaw|muse|generic|auto] [options]"
+      echo "  --harness NAME      Harness adapter: openclaw (core, default) | muse | generic | auto (fail-closed; never generic). See docs/HARNESS.md"
       echo ""
       echo "Options:"
       echo "  --platform NAME     Runtime: openclaw|hermes|claude-code|codex-cli (only these support enforcement)"
@@ -166,7 +226,7 @@ echo ""
 # ── Step 1: Platform ──────────────────────────────────────────────────────────
 # Supported = runtimes with a real pre-tool veto (the enforce hook point).
 # Others get instruction-only, which is compliance-dependent, so we do not offer
-# them here. See README "Supported runtimes".
+# them here; they are covered at Tier 2 by --harness generic. See README "Supported harnesses & runtimes" / docs/HARNESS.md.
 PLATFORMS=(openclaw hermes claude-code codex-cli)
 UNSUPPORTED=(goose cursor windsurf continue aider)
 
@@ -205,7 +265,7 @@ if [[ " ${UNSUPPORTED[*]} " =~ " ${OPT_PLATFORM} " ]]; then
   echo -e "${RED}✗${NC} '$OPT_PLATFORM' is not supported: it has no pre-tool veto, so dinotrust could" >&2
   echo -e "${RED}✗${NC} only inject the instruction layer — which a non-compliant agent can ignore," >&2
   echo -e "${RED}✗${NC} with no independent audit to catch it. That's a false sense of security, not" >&2
-  echo -e "${RED}✗${NC} the posture dinotrust promises. Supported runtimes: ${PLATFORMS[*]}." >&2
+  echo -e "${RED}✗${NC} the posture dinotrust promises at full strength. Veto runtimes: ${PLATFORMS[*]}. For instruction+config discipline on this harness use: bash scripts/install.sh --harness generic (Tier 2, compliance-dependent, see docs/HARNESS.md)." >&2
   echo -e "${RED}✗${NC} For '$OPT_PLATFORM', a tool built for its native permission model serves you better." >&2
   exit 2
 fi

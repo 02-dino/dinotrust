@@ -51,9 +51,11 @@ runs**. Four runtimes provide that contract:
 | **OpenAI Codex CLI** | `pre_tool_call` hook (stdin → stdout `{decision}`) | `adapters/pre_tool_call/` |
 
 Runtimes **without** a pre-tool veto (Cursor, Windsurf, Continue.dev, Aider,
-Goose) cannot enforce — they only get dinotrust core's instruction layer, which
-is compliance-dependent. They are **not supported by the enforce layer**; see
-the top-level README support scope.
+Goose) cannot enforce — they are **not supported by the enforce layer**.
+They are covered at honestly weaker tiers instead: Muse via
+`adapters/muse/` (native approvals + instruction + lane config) and other
+shell-capable harnesses via `adapters/generic/` (instruction + config
+only). See `docs/HARNESS.md` for the tier/enforcement-strength contract.
 
 ## Parity
 

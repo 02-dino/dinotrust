@@ -1,5 +1,6 @@
 {
   "name": "@dinotrust/openclaw-enforce",
+  "description": "OpenClaw adapter for harness-agnostic dinotrust: code-level pre-tool enforcement (before_tool_call veto) beneath the instruction layer. Core trust model and other harness adapters: see docs/HARNESS.md and adapters/ in the dinotrust repo.",
   "version": "0.1.0",
   "type": "module",
   "openclaw": {
