@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # dinotrust installer — harness-agnostic trust for AI agents.
-# No --harness flag = core installer exactly as before (instruction +
+# No --harness flag = core installer (instruction +
 # enforce + observability for OpenClaw/Hermes/Claude Code/Codex CLI via
 # --platform). --harness muse|generic delegate to adapters/<harness>/;
 # --harness auto detects OpenClaw vs Muse and fails closed on ambiguity
@@ -10,7 +10,7 @@
 set -euo pipefail
 
 # --- Harness dispatch (--harness openclaw|muse|generic|auto) -----------------
-# No --harness flag = core installer, exactly as before (backward compatible).
+# No --harness flag = core installer.
 # openclaw = same core path explicitly. muse|generic delegate to the adapter
 # installer; flags the adapter does not understand are REJECTED, never silently
 # ignored (a security installer must not half-apply a policy). auto detects

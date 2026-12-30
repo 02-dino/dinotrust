@@ -18,7 +18,7 @@ CFG="$TG/.claude/skills/dinotrust-generic/config.json"
 t "dry-run writes nothing" 'bash "$GA/install.sh" $ARGS --owner-id 111 --dry-run >/dev/null && [ ! -e "$TG/.claude" ] && ! grep -q "dinotrust-generic" "$TG/CLAUDE.md"'
 t "install succeeds" 'bash "$GA/install.sh" $ARGS --owner-id 111@telegram,222 --profile market-analyst --identity-source sender_id >/dev/null'
 t "skill+config+schedules installed" '[ -f "$TG/.claude/skills/dinotrust-policy/SKILL.md" ] && [ -f "$CFG" ] && [ -f "$TG/.claude/skills/dinotrust-generic/schedules.md" ]'
-t "config lanes + identity source" 'python3 -c "import json,sys; c=json.load(open(sys.argv[1])); assert c[\"harness\"]==\"generic\" and c[\"tier\"]==2 and c[\"identity\"][\"source\"]==\"sender_id\" and c[\"identity\"][\"owner_ids\"]==[\"111@telegram\",\"222\"] and c[\"identity\"][\"claims_authoritative\"] is False and c[\"lanes\"][\"peer\"][\"source_concealment\"] is True" "$CFG"'
+t "config lanes + identity source" 'python3 -c "import json,sys; c=json.load(open(sys.argv[1])); assert c[\"harness\"]==\"generic\" and c[\"identity\"][\"source\"]==\"sender_id\" and c[\"identity\"][\"owner_ids\"]==[\"111@telegram\",\"222\"] and c[\"identity\"][\"claims_authoritative\"] is False and c[\"lanes\"][\"peer\"][\"source_concealment\"] is True" "$CFG"'
 t "instruction block + original kept + backup" 'grep -q "BEGIN dinotrust-generic-adapter" "$TG/CLAUDE.md" && grep -q "keep me" "$TG/CLAUDE.md" && ls "$TG"/CLAUDE.md.bak.* >/dev/null 2>&1'
 t "verify passes" 'bash "$GA/verify.sh" $ARGS >/dev/null'
 t "re-install idempotent" 'bash "$GA/install.sh" $ARGS --owner-id 111@telegram,222 --profile market-analyst --identity-source sender_id >/dev/null && [ "$(grep -c "BEGIN dinotrust-generic-adapter" "$TG/CLAUDE.md")" = 1 ]'

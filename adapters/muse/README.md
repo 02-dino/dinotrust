@@ -37,7 +37,7 @@ bash scripts/install.sh --harness muse --owner-id 123456789
 # auto never selects generic)
 bash scripts/install.sh --harness auto --profile market-analyst
 
-# No --harness flag = core installer, exactly as before
+# No --harness flag = core installer
 bash scripts/install.sh --platform openclaw --owner-id 123456789
 ```
 

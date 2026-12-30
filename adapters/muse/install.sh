@@ -116,7 +116,6 @@ cfg = {
     "repo": os.environ["REPO"],
     "version": os.environ["VERSION"],
     "harness": "muse",
-    "tier": 1,
     "enforcement": "native-approvals+instruction+config (no installable pre-tool veto claimed)",
     "profile": profile,
     "identity": {

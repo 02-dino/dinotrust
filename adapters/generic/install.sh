@@ -153,7 +153,6 @@ cfg = {
     "repo": os.environ["REPO"],
     "version": os.environ["VERSION"],
     "harness": "generic",
-    "tier": 2,
     "enforcement": "instruction+config only (no code veto claimed; harness approvals/veto, if any, are additive)",
     "profile": profile,
     "target": os.environ["TARGET"],
