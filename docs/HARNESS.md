@@ -1,18 +1,12 @@
 # dinotrust harness spec — trust capability contract
 
 dinotrust is a **harness-agnostic** authorization and prompt-injection
-defense system for AI agents. It was born on OpenClaw and OpenClaw remains a
-first-class, fully tested target with the strongest enforcement, but the
-trust model itself — owner/non-owner/trusted lanes, identity rules, tool
-gating, source concealment, approval flow — does not belong to any one
-agent harness. This document is the contract that keeps it that way: what
-is **core**, what an **adapter** may wire, what a harness must provide, how
-strong the resulting enforcement honestly is, and how support tiers are
-earned.
-
-> Naming note: dinotrust also uses "Tier 1/2/3" inside the observability
-> layer for audit *producers* (code hook vs self-audit). Those are layer
-> tiers, unrelated to the harness *support* tiers defined here.
+defense system for AI agents. The trust model — owner/non-owner/trusted
+lanes, identity rules, tool gating, source concealment, approval flow —
+does not belong to any one agent harness; each harness gets an adapter
+at a declared enforcement strength. This document is the contract: what
+is **core**, what an **adapter** may wire, what a harness must provide,
+and how strong the resulting enforcement honestly is.
 
 ## Core vs adapter boundary
 
@@ -83,7 +77,7 @@ must declare which row it is on, in its README mapping table:
 
 ## Per-harness mapping
 
-| Capability | OpenClaw (Tier 1, core) | Muse (Tier 1, `adapters/muse/`) | Generic (Tier 2, `adapters/generic/`) |
+| Capability | OpenClaw (core installer) | Muse (`adapters/muse/`) | Generic (`adapters/generic/`) |
 |---|---|---|---|
 | Owner identity source | `sender_id` from `inbound_meta.v2` (per-channel platform ids: Telegram `from.id`, Discord `author.id`, WhatsApp E.164/LID alias, …) | Platform metadata: the owner in their 1:1 chats; connection/peer identity from the Muse Network / messaging lanes. Claims in message text are never identity | Declared at install (`--identity-source`, default `platform_injected_sender_id`); the harness must actually inject it — if it cannot, every lane is non-owner |
 | Lane classification | Owner / trusted / non-owner per message, platform-scoped ids supported | Owner lane (1:1 owner chats) vs non-owner lanes (connections, groups, shared/public surfaces); trusted = explicitly scoped peer grants | Owner ids from config (`--owner-id`); everyone/thing else non-owner; trusted only via explicit config grant |
@@ -94,11 +88,11 @@ must declare which row it is on, in its README mapping table:
 | Approval flow | Enforce hook escalation; owner reply clears (tiered confirmation tokens) | Muse approval cards; fail-closed on no answer | Harness approval if any; otherwise stop-and-ask the owner out-of-band; never self-approve |
 | Audit | Observability hooks + digest | Schedules doc: host-side digest/review; installer creates none | Schedules doc: host-side digest/review; installer creates none |
 
-Hermes, Claude Code, and OpenAI Codex CLI remain full-stack enforce
+Hermes, Claude Code, and OpenAI Codex CLI are full-stack enforce
 runtimes via the core installer (`--platform`), because they expose a real
 pre-tool veto. They are not separate `adapters/` entries; the generic
-adapter additionally covers shell-capable harnesses without a veto, at the
-honestly weaker instruction+config strength.
+adapter covers shell-capable harnesses without a veto, at the honestly
+weaker instruction+config strength.
 
 ## Adapter interface
 
@@ -147,9 +141,8 @@ Rules every adapter obeys:
 
 `scripts/install.sh --harness openclaw|muse|generic|auto`:
 
-- **No flag = the existing core installer**, exactly as before
-  (backward compatible; `--platform openclaw|hermes|claude-code|codex-cli`
-  selects the enforce runtime as it always has).
+- **No flag = the core installer** (`--platform
+  openclaw|hermes|claude-code|codex-cli` selects the enforce runtime).
 - `openclaw` selects that same core path explicitly.
 - `muse` / `generic` delegate to `adapters/<harness>/install.sh`.
   Flags the adapter does not understand are rejected, not silently
@@ -160,20 +153,21 @@ Rules every adapter obeys:
   wrong instruction file with the wrong identity source. Generic is
   explicit-only.
 
-## Support tiers
+## Adapter coverage
 
-| Tier | Meaning | Members |
+| Coverage | Meaning | Harnesses |
 |---|---|---|
-| **Tier 1 — tested** | Dedicated adapter (or core installer), temp-dir tests, mechanism mapping + enforcement-strength declaration documented, exercised on a real install | **OpenClaw** (core installer, code veto), **Muse** (`adapters/muse/`, native approvals + instruction) |
-| **Tier 2 — generic** | `adapters/generic/` against the capability contract: instruction file + skills dir + shell. Works with shell-capable agents **via the generic adapter — not individually certified** per product, and at instruction+config strength unless the harness adds its own veto/approvals | Any harness meeting the contract |
-| **Tier 3 — spec-only** | This document only; no adapter code. A harness with no shell, no instruction file, or no skills surface can still implement the trust model from the spec, but nothing is wired or promised | Everything else |
+| **Dedicated adapter** (or core installer) | Temp-dir tests, mechanism mapping + enforcement-strength declaration documented, exercised on a real install | **OpenClaw** (core installer, code veto), **Hermes / Claude Code / Codex CLI** (core installer via `--platform`, code veto), **Muse** (`adapters/muse/`, native approvals + instruction) |
+| **Generic adapter** | `adapters/generic/` against the capability contract: instruction file + skills dir + shell. Works with shell-capable agents **via the generic adapter — not individually certified** per product, and at instruction+config strength unless the harness adds its own veto/approvals | Any harness meeting the contract |
+| **Spec only** | This document only; no adapter code. A harness with no shell, no instruction file, or no skills surface can still implement the trust model from the spec, but nothing is wired or promised | Everything else |
 
-Tier promotion requires: an `adapters/<harness>/` implementation of the
-interface above, temp-dir tests passing, a README with the mechanism
+A dedicated adapter requires: an `adapters/<harness>/` implementation of
+the interface above, temp-dir tests passing, a README with the mechanism
 mapping, an honest enforcement-strength declaration and non-goals, and a
-real install exercised end to end. Demotion is equally possible if a
-harness removes a capability (e.g. drops its approval surface or stops
-injecting sender identity).
+real install exercised end to end. An adapter whose harness removes a
+capability it depends on (e.g. drops its approval surface or stops
+injecting sender identity) no longer meets that bar and its declared
+strength must be lowered or the adapter withdrawn.
 
 ## Writing a new adapter
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# dinotrust Muse adapter installer (Tier 1, see docs/HARNESS.md).
+# dinotrust Muse adapter installer (see docs/HARNESS.md).
 # Installs the dinotrust-policy skill + lane config + an AGENTS.md block.
 # Enforcement on Muse = native permission/approval cards + instruction
 # layer + lane config. This adapter does NOT install a pre-tool veto hook
@@ -55,7 +55,7 @@ AGENTS="$MUSE_HOME/AGENTS.md"
 BEGIN="<!-- BEGIN $REPO-muse-adapter -->"
 END="<!-- END $REPO-muse-adapter -->"
 
-echo "$REPO Muse adapter v$VERSION (Tier 1: native approvals + instruction + lane config)"
+echo "$REPO Muse adapter v$VERSION (native approvals + instruction + lane config)"
 echo "  profile:   $PROFILE"
 echo "  owner-ids: ${OWNER_IDS:-(owner lane via platform metadata)}"
 echo "  skill:     $SKILL_DEST/SKILL.md"

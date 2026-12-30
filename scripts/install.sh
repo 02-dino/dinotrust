@@ -226,7 +226,7 @@ echo ""
 # ── Step 1: Platform ──────────────────────────────────────────────────────────
 # Supported = runtimes with a real pre-tool veto (the enforce hook point).
 # Others get instruction-only, which is compliance-dependent, so we do not offer
-# them here; they are covered at Tier 2 by --harness generic. See README "Supported harnesses & runtimes" / docs/HARNESS.md.
+# them here; they are covered by --harness generic. See README "Supported harnesses & runtimes" / docs/HARNESS.md.
 PLATFORMS=(openclaw hermes claude-code codex-cli)
 UNSUPPORTED=(goose cursor windsurf continue aider)
 
@@ -265,7 +265,7 @@ if [[ " ${UNSUPPORTED[*]} " =~ " ${OPT_PLATFORM} " ]]; then
   echo -e "${RED}✗${NC} '$OPT_PLATFORM' is not supported: it has no pre-tool veto, so dinotrust could" >&2
   echo -e "${RED}✗${NC} only inject the instruction layer — which a non-compliant agent can ignore," >&2
   echo -e "${RED}✗${NC} with no independent audit to catch it. That's a false sense of security, not" >&2
-  echo -e "${RED}✗${NC} the posture dinotrust promises at full strength. Veto runtimes: ${PLATFORMS[*]}. For instruction+config discipline on this harness use: bash scripts/install.sh --harness generic (Tier 2, compliance-dependent, see docs/HARNESS.md)." >&2
+  echo -e "${RED}✗${NC} the posture dinotrust promises at full strength. Veto runtimes: ${PLATFORMS[*]}. For instruction+config discipline on this harness use: bash scripts/install.sh --harness generic (instruction + lane config, compliance-dependent, see docs/HARNESS.md)." >&2
   echo -e "${RED}✗${NC} For '$OPT_PLATFORM', a tool built for its native permission model serves you better." >&2
   exit 2
 fi

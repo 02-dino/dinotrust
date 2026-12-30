@@ -9,20 +9,23 @@ block, and a lane config JSON. Adapters declare their enforcement
 strength honestly; none of them fakes a code-level veto the harness does
 not expose.
 
-## Support tiers
+## Adapters
 
-| Tier | Adapter | Harness | Enforcement strength |
-|---|---|---|---|
-| 1 — tested | core installer (`scripts/install.sh`, no `--harness` flag) | OpenClaw (+ Hermes / Claude Code / Codex CLI enforce runtimes via `--platform`) | **Code veto**: pre-tool hook block-tier + instruction layer + audit |
-| 1 — tested | [`muse/`](muse/README.md) | Muse | **Native approvals + instruction + lane config**: approval cards/sharing review back the policy; no installable veto claimed |
-| 2 — generic | [`generic/`](generic/README.md) | Any shell-capable agent with an instruction file + skills dir | **Instruction + lane config only**: compliance-dependent, not individually certified per product |
-| 3 — spec-only | — | Everything else | [docs/HARNESS.md](../docs/HARNESS.md) only; nothing wired or promised |
+| Adapter | Harness | Enforcement strength |
+|---|---|---|
+| core installer (`scripts/install.sh`, no `--harness` flag) | OpenClaw (+ Hermes / Claude Code / Codex CLI enforce runtimes via `--platform`) | **Code veto**: pre-tool hook block-tier + instruction layer + audit |
+| [`muse/`](muse/README.md) | Muse | **Native approvals + instruction + lane config**: approval cards/sharing review back the policy; no installable veto claimed |
+| [`generic/`](generic/README.md) | Any shell-capable agent with an instruction file + skills dir | **Instruction + lane config only**: compliance-dependent, not individually certified per product |
+
+Harnesses outside that table implement from
+[docs/HARNESS.md](../docs/HARNESS.md) directly; nothing is wired or
+promised for them.
 
 ## Choosing
 
 - **OpenClaw / Hermes / Claude Code / Codex CLI** →
   `bash scripts/install.sh --platform <runtime> --owner-id <ids>`
-  (no `--harness` flag, unchanged). This is the only path that installs
+  (no `--harness` flag). This is the only path that installs
   the code-level enforce layer.
 - **Muse** → `bash scripts/install.sh --harness muse --profile <preset>`
   (add `--owner-id` to record sender ids for lanes that carry them).

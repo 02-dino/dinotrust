@@ -1,12 +1,12 @@
-# dinotrust on any shell-capable harness (generic adapter, Tier 2)
+# dinotrust on any shell-capable harness (generic adapter)
 
 The generic adapter wires dinotrust's trust model into an agent harness
 that has three things: a shell, an always-loaded instruction file
 (`AGENTS.md`, `CLAUDE.md`, or equivalent), and a skills directory of
 `SKILL.md` files. That covers shell-capable agents generally **via this
 one adapter — they are not individually certified**. See
-[docs/HARNESS.md](../../docs/HARNESS.md) for the trust capability contract
-and tier definitions.
+[docs/HARNESS.md](../../docs/HARNESS.md) for the trust capability
+contract.
 
 **Enforcement strength, honestly:** instruction + lane config only. This
 adapter installs no pre-tool veto and assumes no native approval system,
@@ -101,6 +101,6 @@ touches MEMORY.md or workspace data.
 No code-veto claim. No harness config patching. No MEMORY.md rewrite —
 the installer even refuses `--instructions MEMORY.md`. No cron creation,
 never a schedule on an ephemeral harness timer. No secret handling.
-Per-product certification is out of scope for Tier 2: if a harness needs
-dedicated wiring (or grows a real pre-tool veto), it graduates via its
-own adapter — see [adapters/README.md](../README.md).
+Per-product certification is out of scope for the generic adapter: a
+harness that needs dedicated wiring (or has a real pre-tool veto) gets
+its own adapter — see [adapters/README.md](../README.md).

@@ -1,6 +1,6 @@
-# dinotrust on Muse (Tier 1)
+# dinotrust on Muse
 
-> One of the dinotrust harness adapters — see [adapters/README.md](../README.md) for tiers/choosing and [docs/HARNESS.md](../../docs/HARNESS.md) for the trust capability contract. Not on Muse or OpenClaw? Use the [generic adapter](../generic/README.md).
+> One of the dinotrust harness adapters — see [adapters/README.md](../README.md) for choosing an adapter and [docs/HARNESS.md](../../docs/HARNESS.md) for the trust capability contract. Not on Muse or OpenClaw? Use the [generic adapter](../generic/README.md).
 
 Muse support for dinotrust: the `dinotrust-policy` skill, a lane config
 JSON (owner / trusted / non-owner / peer), and an AGENTS.md block that

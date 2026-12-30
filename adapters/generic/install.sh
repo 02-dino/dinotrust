@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# dinotrust generic adapter installer (Tier 2, see docs/HARNESS.md).
+# dinotrust generic adapter installer (see docs/HARNESS.md).
 # For any shell-capable agent harness that reads an instruction file
 # (AGENTS.md / CLAUDE.md / ...) and a skills directory. Installs the
 # dinotrust-policy skill + lane config + a marker-bounded instruction
@@ -87,7 +87,7 @@ CONFIG="$CONFIG_DIR/config.json"
 BEGIN="<!-- BEGIN $REPO-generic-adapter -->"
 END="<!-- END $REPO-generic-adapter -->"
 
-echo "$REPO generic adapter v$VERSION (Tier 2: instruction + lane config; no code veto claimed)"
+echo "$REPO generic adapter v$VERSION (instruction + lane config; no code veto claimed)"
 echo "  profile:         $PROFILE"
 echo "  owner-ids:       ${OWNER_IDS:-(none — every lane non-owner, fail-closed)}"
 echo "  identity-source: $IDENTITY_SOURCE"

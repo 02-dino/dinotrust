@@ -22,9 +22,8 @@ contract every change is judged against.
 - **No secrets, no host-specific values** in the repo: no tokens, no
   real owner ids, no personal paths/hostnames in code, docs, or tests.
   Use placeholder ids (`123456789`) and temp dirs.
-- **Backward compatible by default.** No `--harness` flag must keep
-  meaning exactly what it meant before (the core installer). New
-  behavior is opt-in via explicit flags.
+- **Core installer is the default.** No `--harness` flag means the core
+  installer. New behavior is opt-in via explicit flags.
 
 ## Adding a harness adapter
 
@@ -51,10 +50,9 @@ checklist in [adapters/README.md](adapters/README.md#writing-a-new-adapter):
    selection; `auto` only with a reliable fingerprint and fail-closed
    ambiguity. `auto` never selects `generic`.
 
-Tier promotion (spec → generic → Tier 1 tested) additionally requires a
-real install exercised end to end on that harness, documented in the
-adapter README. See
-[docs/HARNESS.md](docs/HARNESS.md#support-tiers).
+A dedicated adapter additionally requires a real install exercised end
+to end on that harness, documented in the adapter README. See
+[docs/HARNESS.md](docs/HARNESS.md#adapter-coverage).
 
 ## Changing core policy
 
