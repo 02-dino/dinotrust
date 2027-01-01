@@ -70,7 +70,7 @@ dinotrust is **harness-agnostic**: the trust model is core, and each harness
 gets an adapter at a declared enforcement strength. The full contract —
 identity source, lane classification, tool gating, source concealment, rate
 limits, session parsing, peer scope, approval flow — is in
-[docs/HARNESS.md](docs/HARNESS.md); adapter choosing/checklist in
+[docs/HARNESS.md](docs/HARNESS.md); adapter choosing/checklist are in
 [adapters/README.md](adapters/README.md).
 
 | Harness / runtime | Install | Enforcement strength |
@@ -142,8 +142,9 @@ Follow the prompts. Done in under a minute.
 
 ## What gets installed
 
-dinotrust installs in two layers (both by default; opt out with
-`--no-enforce` / `--no-observability`):
+dinotrust installs in two layers (enforce on by default; opt out with
+`--no-enforce`), plus optional observability (opt out with
+`--no-observability`):
 
 **1. Instruction layer** — the installer reads `security_rules.md`, fills
 placeholders, and appends the filled ruleset (between `# --- dinotrust begin ---`
@@ -462,7 +463,7 @@ extra tool, without becoming a full owner. That's `trustedIds`: a third tier,
 above non-owner, below owner, off by default (empty = zero behavior change).
 
 Each trusted id is configured **individually** — there's no shared "trusted"
-role, just per-person grants you compose from two knobs:
+role, just per-person grants you compose from three knobs:
 
 | Knob | What it does |
 |------|--------------|
